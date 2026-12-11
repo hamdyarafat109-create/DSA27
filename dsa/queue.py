@@ -23,14 +23,16 @@ class SlowQueue:
 
     def enqueue(self, value):
         """Add to the back. O(1)."""
-        raise NotImplementedError
+        self._items.append(value)
 
     def dequeue(self):
         """Remove from the front. O(n) here — every element shifts left.
 
         Raises IndexError when empty.
         """
-        raise NotImplementedError
+        if len(self._items) == 0:
+            raise IndexError("dequeue from empty queue")
+        return self._items.pop(0)
 
     def __len__(self):
         return len(self._items)
@@ -50,17 +52,35 @@ class CircularQueue:
         self._head = 0
         self._size = 0
 
+    def _grow(self, capacity):
+        new_block = Array(capacity)
+        for i in range(self._size):
+            new_block[i] = self._block[(self._head + i) % self._capacity]
+        self._block = new_block
+        self._head = 0
+        self._capacity = capacity
+
     def enqueue(self, value):
         """Add to the back. Target: O(1).
 
         Challenge: grow the ring when it fills, rather than raising. Careful —
         a naive copy scrambles the order once the data has wrapped around.
         """
-        raise NotImplementedError
+        if self.is_full():
+            self._grow(max(1, 2 * self._capacity))
+        tail = (self._head + self._size) % self._capacity
+        self._block[tail] = value
+        self._size += 1
 
     def dequeue(self):
         """Remove from the front. Target: O(1). Raises IndexError when empty."""
-        raise NotImplementedError
+        if self.is_empty():
+            raise IndexError("dequeue from empty queue")
+        value = self._block[self._head]
+        self._block[self._head] = None
+        self._head = (self._head + 1) % self._capacity
+        self._size -= 1
+        return value
 
     def is_empty(self):
         return self._size == 0
