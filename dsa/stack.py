@@ -23,15 +23,19 @@ class Stack:
 
     def push(self, value):
         """Add to the top. Target: O(1) amortised."""
-        raise NotImplementedError
+        self._items.append(value)
 
     def pop(self):
         """Remove and return the top. Target: O(1). Raises IndexError when empty."""
-        raise NotImplementedError
+        if self.is_empty():
+            raise IndexError("pop from empty stack")
+        return self._items.pop()
 
     def peek(self):
         """Return the top without removing it. Raises IndexError when empty."""
-        raise NotImplementedError
+        if self.is_empty():
+            raise IndexError("peek at empty stack")
+        return self._items[len(self._items) - 1]
 
     def is_empty(self):
         return len(self._items) == 0
@@ -55,7 +59,15 @@ def is_balanced(text):
 
     The canonical first use of a stack. Target: O(n).
     """
-    raise NotImplementedError
+    pairs = {")": "(", "]": "[", "}": "{"}
+    openers = Stack()
+    for ch in text:
+        if ch in "([{":
+            openers.push(ch)
+        elif ch in pairs:
+            if openers.is_empty() or openers.pop() != pairs[ch]:
+                return False
+    return openers.is_empty()
 
 
 def infix_to_postfix(tokens):
@@ -63,4 +75,30 @@ def infix_to_postfix(tokens):
 
     Target: O(n). Handles + - * / and parentheses.
     """
-    raise NotImplementedError
+    precedence = {"+": 1, "-": 1, "*": 2, "/": 2}
+    output = []
+    operators = Stack()
+
+    for token in tokens:
+        if token in precedence:
+            while (
+                not operators.is_empty()
+                and operators.peek() in precedence
+                and precedence[operators.peek()] >= precedence[token]
+            ):
+                output.append(operators.pop())
+            operators.push(token)
+        elif token == "(":
+            operators.push(token)
+        elif token == ")":
+            while not operators.is_empty() and operators.peek() != "(":
+                output.append(operators.pop())
+            if not operators.is_empty():
+                operators.pop()
+        else:
+            output.append(token)
+
+    while not operators.is_empty():
+        output.append(operators.pop())
+
+    return output

@@ -155,7 +155,30 @@ def evaluate_postfix(tokens):
     Pair this with `dsa.stack.infix_to_postfix` and you have a complete
     calculator without ever building a tree.
     """
-    raise NotImplementedError
+    from dsa.stack import Stack
+
+    values = Stack()
+    for token in tokens:
+        if token in {"+", "-", "*", "/"}:
+            if len(values) < 2:
+                raise ValueError(f"not enough operands for operator {token!r}")
+            right = values.pop()
+            left = values.pop()
+            if token == "+":
+                values.push(left + right)
+            elif token == "-":
+                values.push(left - right)
+            elif token == "*":
+                values.push(left * right)
+            elif token == "/":
+                values.push(left / right)
+        else:
+            num = float(token) if "." in token else int(token)
+            values.push(num)
+
+    if len(values) != 1:
+        raise ValueError("malformed postfix expression")
+    return values.pop()
 
 
 # -- stage 2b: tokens -> tree, using recursion ----------------------------
