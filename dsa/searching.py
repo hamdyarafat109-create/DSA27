@@ -7,6 +7,8 @@ between O(n) and O(log n) stops being a claim and becomes a picture.
 
 from __future__ import annotations
 
+import math
+
 __all__ = [
     "linear_search",
     "binary_search",
@@ -21,7 +23,10 @@ __all__ = [
 
 def linear_search(values, target):
     """Index of `target`, or -1. Target: O(n). Works on unsorted data."""
-    raise NotImplementedError
+    for i in range(len(values)):
+        if values[i] == target:
+            return i
+    return -1
 
 
 def binary_search(values, target):
@@ -32,7 +37,18 @@ def binary_search(values, target):
     for ever), and a mid that overflows — impossible in Python, but you will
     meet it in C and Java.
     """
-    raise NotImplementedError
+    lo = 0
+    hi = len(values) - 1
+    while lo <= hi:
+        mid = lo + (hi - lo) // 2
+        val = values[mid]
+        if val == target:
+            return mid
+        if val < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
 
 
 def binary_search_recursive(values, target, lo=0, hi=None):
@@ -40,7 +56,17 @@ def binary_search_recursive(values, target, lo=0, hi=None):
 
     Target: O(log n) time, O(log n) stack — the loop version is O(1) space.
     """
-    raise NotImplementedError
+    if hi is None:
+        hi = len(values) - 1
+    if lo > hi:
+        return -1
+    mid = lo + (hi - lo) // 2
+    val = values[mid]
+    if val == target:
+        return mid
+    if val < target:
+        return binary_search_recursive(values, target, mid + 1, hi)
+    return binary_search_recursive(values, target, lo, mid - 1)
 
 
 def lower_bound(values, target):
@@ -49,12 +75,28 @@ def lower_bound(values, target):
     The building block for insertion into a sorted list, and for counting
     duplicates: `upper_bound(v, x) - lower_bound(v, x)`.
     """
-    raise NotImplementedError
+    lo = 0
+    hi = len(values)
+    while lo < hi:
+        mid = lo + (hi - lo) // 2
+        if values[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
 
 
 def upper_bound(values, target):
     """First index where `values[i] > target` (may equal len(values))."""
-    raise NotImplementedError
+    lo = 0
+    hi = len(values)
+    while lo < hi:
+        mid = lo + (hi - lo) // 2
+        if values[mid] <= target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
 
 
 def jump_search(values, target):
@@ -63,7 +105,21 @@ def jump_search(values, target):
     Slower than binary search, but it only ever moves forward — which matters
     on storage where seeking backwards is expensive.
     """
-    raise NotImplementedError
+    n = len(values)
+    if n == 0:
+        return -1
+    step = max(1, math.isqrt(n))
+    prev = 0
+    while prev + step < n and values[prev + step - 1] < target:
+        prev += step
+    end = min(prev + step, n)
+    for i in range(prev, end):
+        val = values[i]
+        if val == target:
+            return i
+        if val > target:
+            return -1
+    return -1
 
 
 def exponential_search(values, target):
@@ -72,7 +128,15 @@ def exponential_search(values, target):
     Target: O(log i) where i is the answer's index — faster than binary search
     when the target is near the front, and it works on unbounded sequences.
     """
-    raise NotImplementedError
+    n = len(values)
+    if n == 0:
+        return -1
+    if values[0] == target:
+        return 0
+    bound = 1
+    while bound < n and values[bound] < target:
+        bound *= 2
+    return binary_search_recursive(values, target, bound // 2, min(bound, n - 1))
 
 
 def interpolation_search(values, target):
@@ -82,4 +146,21 @@ def interpolation_search(values, target):
     distribution is skewed. A good example of an average case that hides a bad
     worst case.
     """
-    raise NotImplementedError
+    lo = 0
+    hi = len(values) - 1
+    while lo <= hi:
+        low_val = values[lo]
+        high_val = values[hi]
+        if target < low_val or target > high_val:
+            return -1
+        if high_val == low_val:
+            return lo if low_val == target else -1
+        pos = lo + (target - low_val) * (hi - lo) // (high_val - low_val)
+        val = values[pos]
+        if val == target:
+            return pos
+        if val < target:
+            lo = pos + 1
+        else:
+            hi = pos - 1
+    return -1
