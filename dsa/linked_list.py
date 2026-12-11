@@ -38,7 +38,8 @@ class LinkedList:
 
     def push_front(self, value):
         """Insert at the head. Target: O(1)."""
-        raise NotImplementedError
+        self.head = Node(value, self.head)
+        self._size += 1
 
     def append(self, value):
         """Insert at the tail. Target: O(n) without a tail pointer.
@@ -46,14 +47,31 @@ class LinkedList:
         Challenge: add a `_tail` reference and get this to O(1). What does
         that cost you in `pop_front` and in `remove`?
         """
-        raise NotImplementedError
+        new_node = Node(value)
+        if self.head is None:
+            self.head = new_node
+        else:
+            node = self.head
+            while node.next is not None:
+                node = node.next
+            node.next = new_node
+        self._size += 1
 
     def insert_at(self, index, value):
         """Insert so that the new node ends up at `index`. Target: O(n).
 
         Raises IndexError unless 0 <= index <= len(self).
         """
-        raise NotImplementedError
+        if not 0 <= index <= self._size:
+            raise IndexError(index)
+        if index == 0:
+            self.push_front(value)
+            return
+        prev = self.head
+        for _ in range(index - 1):
+            prev = prev.next
+        prev.next = Node(value, prev.next)
+        self._size += 1
 
     # -- removing -------------------------------------------------------
 
@@ -62,27 +80,59 @@ class LinkedList:
 
         Raises IndexError when empty.
         """
-        raise NotImplementedError
+        if self.head is None:
+            raise IndexError("pop from empty list")
+        value = self.head.value
+        self.head = self.head.next
+        self._size -= 1
+        return value
 
     def remove(self, value):
         """Remove the first node holding `value`. Target: O(n).
 
         Returns True when something was removed, False otherwise.
         """
-        raise NotImplementedError
+        if self.head is None:
+            return False
+        if self.head.value == value:
+            self.head = self.head.next
+            self._size -= 1
+            return True
+        prev = self.head
+        while prev.next is not None:
+            if prev.next.value == value:
+                prev.next = prev.next.next
+                self._size -= 1
+                return True
+            prev = prev.next
+        return False
 
     # -- reading --------------------------------------------------------
 
     def find(self, value):
         """Return the index of the first node holding `value`, else -1."""
-        raise NotImplementedError
+        node = self.head
+        index = 0
+        while node is not None:
+            if node.value == value:
+                return index
+            node = node.next
+            index += 1
+        return -1
 
     def reverse(self):
         """Reverse the list in place. Target: O(n) time, O(1) extra space.
 
         The classic three-pointer problem. Draw it before you code it.
         """
-        raise NotImplementedError
+        prev = None
+        node = self.head
+        while node is not None:
+            nxt = node.next
+            node.next = prev
+            prev = node
+            node = nxt
+        self.head = prev
 
     # -- Python protocol ------------------------------------------------
 
@@ -103,7 +153,12 @@ class LinkedList:
         Contrast with `dsa.dynamic_array.DynamicArray.__getitem__`, which is
         O(1). Same interface, completely different cost.
         """
-        raise NotImplementedError
+        if not 0 <= index < self._size:
+            raise IndexError(index)
+        node = self.head
+        for _ in range(index):
+            node = node.next
+        return node.value
 
     def __repr__(self):
         return "LinkedList([" + ", ".join(repr(v) for v in self) + "])"
